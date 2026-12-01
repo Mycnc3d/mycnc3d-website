@@ -122,6 +122,21 @@
       '</div></div>';
 
     document.body.append(banner, settings, overlay);
+    // A mailto: click indicates contact intent, not a confirmed message.
+    // Send no email address, link URL, visitor input or other personal data.
+    // Only dispatch when the visitor has explicitly enabled GA4.
+    document.addEventListener('click', event => {
+      if (choice !== true || !loaded || window['ga-disable-' + ID]) return;
+      if (event.defaultPrevented) return;
+      const link = event.target && typeof event.target.closest === 'function'
+        ? event.target.closest('a[href^="mailto:"]') : null;
+      if (!link) return;
+      window.gtag('event', 'contact_click', {
+        contact_method: 'email',
+        send_to: ID
+      });
+    });
+
     let priorFocus = null;
     let background = [];
     const sync = () => {
